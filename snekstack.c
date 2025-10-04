@@ -3,25 +3,33 @@
 #include <stddef.h>
 #include <stdlib.h>
 
-void stack_push(stack_t *stack, void *obj) {
+void *stack_pop(stack_t *stack) {
   // ?
-  if (stack->count == stack->capacity)
-  {
-    int multiplier = 2;
-    void** new_ptr = realloc(stack->data, multiplier * stack->capacity);
-    if (!new_ptr) {
-      return;
-    } else {
-      stack->capacity *= multiplier;
-      stack->data = new_ptr;
-    }
+  if (stack->count) {
+    stack->count -= 1;
+    return stack->data[stack->count];
+  } else {
+    return NULL;
   }
-
-  stack->data[stack->count] = obj;
-  stack->count += 1;
 }
 
-// don't touch below this line
+// don't touch below this line'
+
+void stack_push(stack_t *stack, void *obj) {
+  if (stack->count == stack->capacity) {
+    stack->capacity *= 2;
+    void **temp = realloc(stack->data, stack->capacity * sizeof(void *));
+    if (temp == NULL) {
+      stack->capacity /= 2;
+
+      exit(1);
+    }
+    stack->data = temp;
+  }
+  stack->data[stack->count] = obj;
+  stack->count++;
+  return;
+}
 
 stack_t *stack_new(size_t capacity) {
   stack_t *stack = malloc(sizeof(stack_t));
