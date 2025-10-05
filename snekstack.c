@@ -3,17 +3,25 @@
 #include <stddef.h>
 #include <stdlib.h>
 
-void *stack_pop(stack_t *stack) {
+void stack_free(stack_t *stack) {
   // ?
-  if (stack->count) {
-    stack->count -= 1;
-    return stack->data[stack->count];
-  } else {
-    return NULL;
-  }
+  if (!stack)
+    return;
+
+  if (stack->data) free(stack->data);
+  free(stack);
 }
 
-// don't touch below this line'
+// don't touch below this line
+
+void *stack_pop(stack_t *stack) {
+  if (stack->count == 0) {
+    return NULL;
+  }
+
+  stack->count--;
+  return stack->data[stack->count];
+}
 
 void stack_push(stack_t *stack, void *obj) {
   if (stack->count == stack->capacity) {
@@ -21,7 +29,6 @@ void stack_push(stack_t *stack, void *obj) {
     void **temp = realloc(stack->data, stack->capacity * sizeof(void *));
     if (temp == NULL) {
       stack->capacity /= 2;
-
       exit(1);
     }
     stack->data = temp;
