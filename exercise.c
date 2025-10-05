@@ -1,14 +1,24 @@
 #include "snekstack.h"
 #include "stdlib.h"
+#include <string.h>
 
-void scary_double_push(stack_t *s) {
+void stack_push_multiple_types(stack_t *s) {
   // ?
-  stack_push(s, (void*)1337);
+  float* ptr_float = malloc(sizeof(float));
+  if(!ptr_float)
+    return;
+  *ptr_float = 3.14;
+  stack_push(s, ptr_float);
 
-  int* temp = malloc(sizeof(int));
-  if(!temp) return;
+  char* temp = "Sneklang is blazingly slow!";
+  char* ptr_char = malloc(strlen(temp));
+  if(!ptr_char)
+  {
+    free(ptr_float);
+    return;
+  }
+  strcpy(ptr_char, temp);
+  stack_push(s, ptr_char);
 
-  *temp = 1024;
-
-  stack_push(s, temp);
+  return;
 }
