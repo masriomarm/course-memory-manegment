@@ -3,35 +3,31 @@
 
 #include "snekobject.h"
 
-bool snek_array_set(snek_object_t *snek_obj, size_t index, snek_object_t *value) {
+int snek_length(snek_object_t *obj) {
   // ?
-  if (!value || !snek_obj) {
-    return false;
-  }
-  if (snek_obj->kind != ARRAY) {
-    return false;
-  }
-  if (index >= snek_obj->data.v_array.size) {
-    return false;
-  }
+  int ret = -1;
+  if (obj) {
+    switch (obj->kind) {
+    case INTEGER:
+    case FLOAT:
+      ret = 1;
+      break;
+    case STRING:
+      ret = strlen(obj->data.v_string);
+      break;
+    case VECTOR3:
+      ret = 3;
+      break;
+    case ARRAY:
+      ret = obj->data.v_array.size;
+      break;
 
-  snek_obj->data.v_array.elements[index] = value;
-  return true;
-}
-
-snek_object_t *snek_array_get(snek_object_t *snek_obj, size_t index) {
-  // ?
-  if (!snek_obj) {
-    return NULL;
+    default:
+      ret = -1;
+      break;
+    }
   }
-  if (snek_obj->kind != ARRAY) {
-    return NULL;
-  }
-  if (index >= snek_obj->data.v_array.size) {
-    return NULL;
-  }
-
-  return snek_obj->data.v_array.elements[index];
+  return ret;
 }
 
 // don't touch below this line
@@ -51,6 +47,41 @@ snek_object_t *new_snek_array(size_t size) {
   obj->kind = ARRAY;
   obj->data.v_array = (snek_array_t){.size = size, .elements = elements};
   return obj;
+}
+
+bool snek_array_set(snek_object_t *array, size_t index, snek_object_t *value) {
+  if (array == NULL || value == NULL) {
+    return false;
+  }
+
+  if (array->kind != ARRAY) {
+    return false;
+  }
+
+  if (index >= array->data.v_array.size) {
+    return false;
+  }
+
+  // Set the value directly now (already checked size constraint)
+  array->data.v_array.elements[index] = value;
+  return true;
+}
+
+snek_object_t *snek_array_get(snek_object_t *array, size_t index) {
+  if (array == NULL) {
+    return NULL;
+  }
+
+  if (array->kind != ARRAY) {
+    return NULL;
+  }
+
+  if (index >= array->data.v_array.size) {
+    return NULL;
+  }
+
+  // Get the value directly now (already checked size constraint)
+  return array->data.v_array.elements[index];
 }
 
 snek_object_t *new_snek_vector3(
