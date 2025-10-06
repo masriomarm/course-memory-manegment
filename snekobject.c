@@ -3,23 +3,21 @@
 
 #include "snekobject.h"
 
-snek_object_t *new_snek_string(char *value) {
+snek_object_t *new_snek_vector3(
+    snek_object_t *x, snek_object_t *y, snek_object_t *z
+) {
   // ?
+  if (!x || !y || !z)
+    return NULL;
+
   snek_object_t *obj = malloc(sizeof(snek_object_t));
   if (obj == NULL) {
     return NULL;
   }
-
-  char *temp = malloc(strlen(value) + 1);
-  if(!temp)
-  {
-    free(obj);
-    return NULL;
-  }
-
-  strcpy(temp, value);
-  obj->data.v_string = temp;
-  obj->kind = STRING;
+  obj->kind = VECTOR3;
+  obj->data.v_vector3.x = x;
+  obj->data.v_vector3.y = y;
+  obj->data.v_vector3.z = z;
 
   return obj;
 }
@@ -45,5 +43,25 @@ snek_object_t *new_snek_float(float value) {
 
   obj->kind = FLOAT;
   obj->data.v_float = value;
+  return obj;
+}
+
+snek_object_t *new_snek_string(char *value) {
+  snek_object_t *obj = malloc(sizeof(snek_object_t));
+  if (obj == NULL) {
+    return NULL;
+  }
+
+  int len = strlen(value);
+  char *dst = malloc(len + 1);
+  if (dst == NULL) {
+    free(obj);
+    return NULL;
+  }
+
+  strcpy(dst, value);
+
+  obj->kind = STRING;
+  obj->data.v_string = dst;
   return obj;
 }
