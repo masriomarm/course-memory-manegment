@@ -1,3 +1,29 @@
+# `CH9-L8`
+
+Array
+
+Let's add a dynamically sized array to Sneklang. We'll do it in two parts. First, we'll just create an empty array. In a later lesson, we'll make it useful.
+Assignment
+
+- [x] In snekobject.h:
+    - [x] Add a new enum value to the snek_object_kind_t enum called ARRAY.
+    - [x] Create a new struct called snek_array_t that has two fields:
+        - [x] size - the number of elements in the array, a size_t
+        - [x] elements - a pointer to an array of snek object pointers, a snek_object_t **
+    - [x] Add a new snek_array_t field (the struct type you just created) to snek_object_data_t called v_array.
+    - [x] Declare the new_snek_array function.
+- [x] In snekobject.c, complete the new_snek_array function. It should:
+    - [ ] Accept a size parameter.
+    - [x] Allocate memory for a new pointer to a snek_object_t, and if the allocation fails return NULL.
+    - [x] Allocate memory for a new pointer to an array of snek objects (snek_object_t **).
+        - [x] How much memory should you allocate? Think about it: probably the sizeof a pointer for each element in the array. We're not storing the actual snek objects in the array, just pointers to them.
+        - [x] If the allocation fails, free the first snek object allocation and return NULL.
+        - [x] Use calloc instead of malloc so there is no "junk" in our array to start, we want beautiful, pristine NULLs. Note that calloc takes two arguments: number of objects and the size of each object.
+    - [x] Set the kind field to the appropriate enum.
+    - [x] Create a new snek_array_t struct and set the size and elements fields.
+    - [x] Set the v_array field of the new snek object to the newly created snek_array_t.
+    - [x] Return the pointer to the new snek object.
+
 # `CH1-L1`
 
 Welcome to Memory Management
