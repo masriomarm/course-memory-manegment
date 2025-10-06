@@ -1,3 +1,26 @@
+# `CH9-L7`
+
+Get and Set
+
+We can make empty arrays! ...Which is pretty useless, but at least the bones are there. Let's make them useful by allowing us to store and retrieve values from the array.
+
+- snek_array_set - Sets a value at a specific index in the array. (This is effectively array[3] = new_value in Python)
+- snek_array_get - Gets a value at a specific index in the array. (This is effectively print(array[7]) in Python)
+
+Assignment
+
+- [ ] Complete the snek_array_set function:
+    - [x] If the object or the new value are NULL, return false.
+    - [x] If the object's kind is not ARRAY, return false.
+    - [x] If the index is out of bounds, return false. Remember, the v_array field has a size field.
+    - [x] Set the value in the elements array at the specified index to the new value.
+    - [x] Return true. The return value is a boolean that indicates success.
+- [ ] Complete the snek_array_get function:
+    - [x] If the object is NULL, return NULL.
+    - [x] If the object's kind is not ARRAY, return NULL.
+    - [x] If the index is out of bounds, return NULL.
+    - [x] Return the value in the elements array at the specified index.
+
 # `CH9-L8`
 
 Array
