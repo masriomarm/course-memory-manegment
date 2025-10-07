@@ -1,36 +1,149 @@
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "snekobject.h"
 
-int snek_length(snek_object_t *obj) {
+snek_object_t *snek_add(snek_object_t *a, snek_object_t *b) {
   // ?
-  int ret = -1;
-  if (obj) {
-    switch (obj->kind) {
-    case INTEGER:
-    case FLOAT:
-      ret = 1;
-      break;
-    case STRING:
-      ret = strlen(obj->data.v_string);
-      break;
-    case VECTOR3:
-      ret = 3;
-      break;
-    case ARRAY:
-      ret = obj->data.v_array.size;
-      break;
+  if (!a || !b) {
+    return NULL;
+  }
 
-    default:
-      ret = -1;
+  snek_object_t *ret = NULL;
+
+  switch (a->kind) {
+  case INTEGER: {
+    switch (b->kind) {
+    case INTEGER: {
+      int temp = a->data.v_int + b->data.v_int;
+      ret = new_snek_integer(temp);
+    } break;
+    case FLOAT: {
+      float temp = a->data.v_int + b->data.v_float;
+      ret = new_snek_float(temp);
+    } break;
+
+    // invalid operations.
+    case STRING:
+    case VECTOR3:
+    case ARRAY:
       break;
     }
+  } break;
+
+  case FLOAT: {
+    switch (b->kind) {
+    case INTEGER: {
+      float temp = a->data.v_float + b->data.v_int;
+      ret = new_snek_integer(temp);
+    } break;
+    case FLOAT: {
+      float temp = a->data.v_float + b->data.v_float;
+      ret = new_snek_float(temp);
+    } break;
+
+    // invalid operations.
+    case STRING:
+    case VECTOR3:
+    case ARRAY:
+      break;
+    }
+  } break;
+
+  case STRING: {
+    switch (b->kind) {
+    case STRING: {
+      size_t lenA = strlen(a->data.v_string);
+      size_t lenB = strlen(b->data.v_string);
+      size_t combined_len = lenA + lenB + 1;
+      char *combined_string = malloc(combined_len);
+      if (combined_string == NULL) {
+        return NULL;
+      }
+
+      strcpy(combined_string, a->data.v_string);
+
+      strcat(combined_string, b->data.v_string);
+
+      ret = new_snek_string(combined_string);
+      free(combined_string);
+    } break;
+
+      // invalid operations
+    case INTEGER:
+    case FLOAT:
+    case VECTOR3:
+    case ARRAY:
+      break;
+    }
+  } break;
+
+  case VECTOR3: {
+    switch (b->kind) {
+    case VECTOR3: {
+      snek_object_t *x = snek_add(a->data.v_vector3.x, b->data.v_vector3.x);
+      snek_object_t *y = snek_add(a->data.v_vector3.y, b->data.v_vector3.y);
+      snek_object_t *z = snek_add(a->data.v_vector3.z, b->data.v_vector3.z);
+      ret = new_snek_vector3(x, y, z);
+    } break;
+
+    // invalid operations
+    case INTEGER:
+    case FLOAT:
+    case STRING:
+    case ARRAY:
+      break;
+    }
+  } break;
+
+  case ARRAY: {
+    switch (b->kind) {
+    case ARRAY: {
+      ret = new_snek_array(a->data.v_array.size + b->data.v_array.size);
+      for (size_t index = 0; index < a->data.v_array.size; index++) {
+        snek_array_set(ret, index, snek_array_get(a, index));
+      }
+      for (size_t index = a->data.v_array.size; index < b->data.v_array.size;
+           index++) {
+        snek_array_set(ret, index, snek_array_get(b, index));
+      }
+    } break;
+
+    // invalid operations
+    case INTEGER:
+    case FLOAT:
+    case STRING:
+    case VECTOR3:
+      break;
+    }
+  } break;
   }
   return ret;
 }
 
 // don't touch below this line
+
+int snek_length(snek_object_t *obj) {
+  if (obj == NULL) {
+    return -1;
+  }
+
+  switch (obj->kind) {
+  case INTEGER:
+    return 1;
+  case FLOAT:
+    return 1;
+  case STRING:
+    return strlen(obj->data.v_string);
+  case VECTOR3:
+    return 3;
+  case ARRAY:
+    return obj->data.v_array.size;
+  default:
+    return -1;
+  }
+}
 
 snek_object_t *new_snek_array(size_t size) {
   snek_object_t *obj = malloc(sizeof(snek_object_t));

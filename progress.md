@@ -1,3 +1,61 @@
+# `CH9-L9`
+
+Add
+
+If you're familiar with Python, you'll be familiar with how Python objects can have an __add__ method. It allows developers to specify custom logic for different types of objects. For example, adding two integers we want to behave like this:
+
+``` python
+3 + 5
+# 8
+```
+
+But with an array, we probably want it to work like this:
+
+``` python
+[3] + [5]
+# [3, 5]
+```
+
+Assignment
+
+This is the final lesson on objects, and it's a big one. Take your time - you'll be using a lot of the functions that you wrote in past chapters to complete this one.
+
+Complete the snek_add function. It accepts two pointers to snek_object_t objects ("a" and "b") and returns a pointer to a new snek_object_t object (the result of the sum):
+
+- [x] If either input is NULL, return NULL.
+- [x] If "a" is an integer:
+    - [ ] If "b" is an integer, return a new_snek_integer with the sum of the two integers.
+    - [ ] If "b" is a float, return a new_snek_float with the sum of the integer and float.
+    - [ ] Anything else, invalid operation, return NULL.
+- [x] If "a" is a float:
+    - [ ] If "b" is an integer, return a new_snek_float with the sum of the float and integer.
+    - [ ] If "b" is a float, return a new_snek_float with the sum of the two floats.
+    - [ ] Anything else, invalid operation, return NULL.
+- [x] If "a" is a string:
+    - [ ] If "b" is not a string, invalid operation, return NULL.
+    - [ ] Otherwise:
+        - [ ] Calculate the length of the new string by combining the length of the two strings (properly handling the null terminator)
+        - [ ] Allocate memory for a new temporary string using calloc
+        - [ ] Use strcat to append the data from a and then b to the temporary string.
+        - [ ] Create a new_snek_string and pass in the temporary string.
+        - [ ] Free the memory for the temporary string and return the new string object.
+- [ ] If "a" is a vector3:
+    - [ ] If "b" is not a VECTOR3, invalid operation, return NULL.
+    - [ ] Otherwise:
+        - [ ] Create a new_snek_vector3.
+        - [ ] Recursively call snek_add for each of the x, y, and z fields. For example, a vector [1,2,3]+[4,5,6] should result in a new vector [5,7,9].
+        - [ ] Return the new vector struct.
+- [ ] If "a" is an array:
+    - [ ] If "b" is not an array, invalid operation, return NULL.
+    - [ ] Otherwise:
+        - [ ] Create a new_snek_array with the combined length of the two arrays.
+        - [ ] Iterate over each index in "a" and use snek_array_set and snek_array_get to copy the values from "a" to the new array.
+        - [ ] Do the same for "b".
+        - [ ] Return the new array object.
+- [ ] If "a" is none of the above, invalid operation, return NULL.
+
+We won't implement subtract, multiply, or divide but each of these would follow the same pattern. This is how arithmetic operations work in Sneklang!
+
 # `CH9-L8`
 
 Length
