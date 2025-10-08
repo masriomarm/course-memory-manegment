@@ -4,6 +4,18 @@
 
 #include "snekobject.h"
 
+snek_object_t *_new_snek_object() {
+  // ?
+  snek_object_t* obj = malloc(sizeof(snek_object_t));
+  if (obj)
+  {
+    memset(obj, 0, sizeof(snek_object_t));
+    obj->refcount = 1;
+  }
+
+  return obj;
+}
+
 snek_object_t *snek_add(snek_object_t *a, snek_object_t *b) {
   // ?
   if (!a || !b) {
@@ -146,10 +158,7 @@ int snek_length(snek_object_t *obj) {
 }
 
 snek_object_t *new_snek_array(size_t size) {
-  snek_object_t *obj = malloc(sizeof(snek_object_t));
-  if (obj == NULL) {
-    return NULL;
-  }
+  snek_object_t *obj = _new_snek_object();
 
   snek_object_t **elements = calloc(size, sizeof(snek_object_t *));
   if (elements == NULL) {
@@ -204,10 +213,7 @@ snek_object_t *new_snek_vector3(
     return NULL;
   }
 
-  snek_object_t *obj = malloc(sizeof(snek_object_t));
-  if (obj == NULL) {
-    return NULL;
-  }
+  snek_object_t *obj = _new_snek_object();
 
   obj->kind = VECTOR3;
   obj->data.v_vector3 = (snek_vector_t){.x = x, .y = y, .z = z};
@@ -216,10 +222,7 @@ snek_object_t *new_snek_vector3(
 }
 
 snek_object_t *new_snek_integer(int value) {
-  snek_object_t *obj = malloc(sizeof(snek_object_t));
-  if (obj == NULL) {
-    return NULL;
-  }
+  snek_object_t *obj = _new_snek_object();
 
   obj->kind = INTEGER;
   obj->data.v_int = value;
@@ -227,10 +230,7 @@ snek_object_t *new_snek_integer(int value) {
 }
 
 snek_object_t *new_snek_float(float value) {
-  snek_object_t *obj = malloc(sizeof(snek_object_t));
-  if (obj == NULL) {
-    return NULL;
-  }
+  snek_object_t *obj = _new_snek_object();
 
   obj->kind = FLOAT;
   obj->data.v_float = value;
@@ -238,10 +238,7 @@ snek_object_t *new_snek_float(float value) {
 }
 
 snek_object_t *new_snek_string(char *value) {
-  snek_object_t *obj = malloc(sizeof(snek_object_t));
-  if (obj == NULL) {
-    return NULL;
-  }
+  snek_object_t *obj = _new_snek_object();
 
   int len = strlen(value);
   char *dst = malloc(len + 1);
