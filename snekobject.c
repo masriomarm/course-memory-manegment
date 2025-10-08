@@ -4,6 +4,13 @@
 
 #include "snekobject.h"
 
+void refcount_inc(snek_object_t *obj) {
+  // ?
+  if (obj) {
+    obj->refcount++;
+  }
+}
+
 snek_object_t *_new_snek_object() {
   // ?
   snek_object_t* obj = malloc(sizeof(snek_object_t));
