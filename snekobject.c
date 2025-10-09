@@ -4,6 +4,37 @@
 
 #include "snekobject.h"
 
+void refcount_dec(snek_object_t *obj) {
+  // ?
+  if (obj) {
+    obj->refcount--;
+    if (!obj->refcount){
+      refcount_free(obj);
+    }
+  }
+}
+
+void refcount_free(snek_object_t *obj) {
+  // ?
+  if (obj) {
+    switch (obj->kind) {
+
+    case INTEGER:
+    case FLOAT: {
+      free(obj);
+    } break;
+    case STRING: {
+      free(obj->data.v_string);
+      free(obj);
+    } break;
+
+    case VECTOR3:
+    case ARRAY:
+      break;
+    }
+  }
+}
+
 void refcount_inc(snek_object_t *obj) {
   // ?
   if (obj) {
