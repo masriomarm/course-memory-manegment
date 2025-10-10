@@ -7,8 +7,30 @@
 void refcount_dec(snek_object_t *obj) {
   // ?
   if (obj) {
+    switch (obj->kind) {
+    case VECTOR3: {
+      obj->data.v_vector3.x->refcount--;
+      if (!obj->data.v_vector3.x->refcount) {
+        refcount_free(obj->data.v_vector3.x);
+      }
+      obj->data.v_vector3.y->refcount--;
+      if (!obj->data.v_vector3.y->refcount) {
+        refcount_free(obj->data.v_vector3.y);
+      }
+      obj->data.v_vector3.z->refcount--;
+      if (!obj->data.v_vector3.z->refcount) {
+        refcount_free(obj->data.v_vector3.z);
+      }
+    } break;
+
+    case INTEGER:
+    case FLOAT:
+    case STRING:
+    case ARRAY:
+      break;
+    }
     obj->refcount--;
-    if (!obj->refcount){
+    if (!obj->refcount) {
       refcount_free(obj);
     }
   }
@@ -28,7 +50,9 @@ void refcount_free(snek_object_t *obj) {
       free(obj);
     } break;
 
-    case VECTOR3:
+    case VECTOR3: {
+      free(obj);
+    } break;
     case ARRAY:
       break;
     }
@@ -254,6 +278,9 @@ snek_object_t *new_snek_vector3(
   snek_object_t *obj = _new_snek_object();
 
   obj->kind = VECTOR3;
+  x->refcount++;
+  y->refcount++;
+  z->refcount++;
   obj->data.v_vector3 = (snek_vector_t){.x = x, .y = y, .z = z};
 
   return obj;
