@@ -8,25 +8,11 @@ void refcount_dec(snek_object_t *obj) {
   // ?
   if (obj) {
     switch (obj->kind) {
-    case VECTOR3: {
-      obj->data.v_vector3.x->refcount--;
-      if (!obj->data.v_vector3.x->refcount) {
-        refcount_free(obj->data.v_vector3.x);
-      }
-      obj->data.v_vector3.y->refcount--;
-      if (!obj->data.v_vector3.y->refcount) {
-        refcount_free(obj->data.v_vector3.y);
-      }
-      obj->data.v_vector3.z->refcount--;
-      if (!obj->data.v_vector3.z->refcount) {
-        refcount_free(obj->data.v_vector3.z);
-      }
-    } break;
-
+    case VECTOR3:
+    case ARRAY:
     case INTEGER:
     case FLOAT:
     case STRING:
-    case ARRAY:
       break;
     }
     obj->refcount--;
@@ -51,9 +37,22 @@ void refcount_free(snek_object_t *obj) {
     } break;
 
     case VECTOR3: {
+      {
+        refcount_dec(obj->data.v_vector3.x);
+        refcount_dec(obj->data.v_vector3.y);
+        refcount_dec(obj->data.v_vector3.z);
+      }
       free(obj);
     } break;
-    case ARRAY:
+    case ARRAY: {
+      {
+        for (size_t index = 0; index < obj->data.v_array.size; index++)
+          refcount_dec(obj->data.v_array.elements[index]);
+      }
+      free(obj->data.v_array.elements);
+      free(obj);
+    } break;
+    default:
       break;
     }
   }
@@ -247,6 +246,11 @@ bool snek_array_set(snek_object_t *array, size_t index, snek_object_t *value) {
   }
 
   // Set the value directly now (already checked size constraint)
+  snek_object_t* obj_old = array->data.v_array.elements[index];
+  if (obj_old) {
+    refcount_dec(obj_old);
+  }
+  refcount_inc(value);
   array->data.v_array.elements[index] = value;
   return true;
 }
