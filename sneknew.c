@@ -1,9 +1,8 @@
+#include "sneknew.h"
 #include <stdlib.h>
 #include <string.h>
 
-#include "sneknew.h"
 #include "snekobject.h"
-#include "stack.h"
 #include "vm.h"
 
 snek_object_t *_new_snek_object(vm_t *vm) {
@@ -11,11 +10,9 @@ snek_object_t *_new_snek_object(vm_t *vm) {
   if (obj == NULL) {
     return NULL;
   }
-  stack_push(vm->objects, obj);
+  vm_track_object(vm, obj);
   return obj;
 }
-
-// don't touch below this line
 
 snek_object_t *new_snek_array(vm_t *vm, size_t size) {
   snek_object_t *obj = _new_snek_object(vm);

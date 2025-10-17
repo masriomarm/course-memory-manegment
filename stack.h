@@ -1,5 +1,4 @@
 #pragma once
-
 #include <stddef.h>
 #include <stdlib.h>
 
@@ -16,4 +15,3 @@ void *stack_pop(stack_t *stack);
 
 void stack_free(stack_t *stack);
 void stack_remove_nulls(stack_t *stack);
-
