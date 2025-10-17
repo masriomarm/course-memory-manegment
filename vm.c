@@ -1,29 +1,10 @@
 #include "vm.h"
-#include <stdlib.h>
+#include "snekobject.h"
+#include "stack.h"
 
-void vm_frame_push(vm_t *vm, frame_t *frame) {
+void vm_track_object(vm_t *vm, snek_object_t *obj) {
   // ?
-  stack_push(vm->frames, frame);
-}
-
-frame_t *vm_new_frame(vm_t *vm) {
-  // ?
-  frame_t *ret = malloc(sizeof(frame_t));
-
-  if (ret) {
-    ret->references = stack_new(8);
-    stack_push(vm->frames, ret);
-  }
-
-  return ret;
-}
-
-void frame_free(frame_t *frame) {
-  // ?
-  if (frame) {
-    stack_free(frame->references);
-    free(frame);
-  }
+  stack_push(vm->objects, obj);
 }
 
 // don't touch below this line
@@ -46,4 +27,21 @@ void vm_free(vm_t *vm) {
   stack_free(vm->frames);
   stack_free(vm->objects);
   free(vm);
+}
+
+void vm_frame_push(vm_t *vm, frame_t *frame) {
+  stack_push(vm->frames, frame);
+}
+
+frame_t *vm_new_frame(vm_t *vm) {
+  frame_t *frame = malloc(sizeof(frame_t));
+  frame->references = stack_new(8);
+
+  vm_frame_push(vm, frame);
+  return frame;
+}
+
+void frame_free(frame_t *frame) {
+  stack_free(frame->references);
+  free(frame);
 }
