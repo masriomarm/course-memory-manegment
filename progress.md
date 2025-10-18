@@ -1,3 +1,56 @@
+# `CH11-L9`
+
+Trace
+
+Now that we've done the first (and simplest) part: marking, we can trace through all of our objects and determine which ones are connected to the roots. For example:
+
+``` py
+def get_list():
+  a = 5
+  return [a]
+
+print(get_list())
+```
+
+If we run this code it will return a list with the integer a inside of it. Our current mark function will mark the list, but it won't mark the integer a. Which means that when we go to sweep the memory, we will mark the list, but not the integer a. We'd then free a while it's still being used, and the operating system could then fill that memory with something else... which would be very bad!
+So we need to prevent this!
+
+But we also have another problem:
+
+``` py
+def get_list():
+    a = []
+    a.append(a)
+    return [5]
+
+print(get_list())
+```
+
+In the above (very dumb) example, we create a list that references itself and then return a completely unrelated list.
+
+If our trace function looks for any object that is referenced by any other object it will consider a alive because it has a reference (albeit, to itself in this case). In fact, a is unreachable because when get_list returns, a is no longer used anywhere.
+
+Tracing solves these problems. To be clear, tracing is part of the "mark" phase of mark and sweep. It's where we mark all the objects referenced by our root objects.
+
+Assignment
+
+This is one of the larger assignments, take your time. You're almost done with the course!
+
+- [ ] Complete the `trace_mark_object` function in `vm.c`.
+    - [ ] If the object is NULL or already marked, return immediately without doing anything.
+    - [ ] Otherwise, mark the object and push it onto the gray_objects stack.
+- [ ] Complete the `trace_blacken_object` function in `vm.c`.
+    - [ ] If the object is an `INTEGER`, `FLOAT` or `STRING` do nothing. These don't contain references to other objects.
+    - [ ] If it's a `VECTOR3`, call `trace_mark_object` on the x, y, and z fields.
+    - [ ] If it's an `ARRAY`, call `trace_mark_object` on each element.
+- [ ] Complete the trace function in `vm.c`.
+    - [ ] Create a new stack (`stack_new`) with a capacity of 8 called `gray_objects`. If the allocation fails, return.
+    - [ ] Iterate over each of the objects in the VM: if the object is marked, push it onto the `gray_objects` stack.
+    - [ ] While the `gray_objects` stack is not empty:
+        - [ ] Pop an object off the `gray_objects` stack.
+        - [ ] Call `trace_blacken_object` on the object.
+    - [ ] Free the `gray_objects` stack (`stack_free`)
+
 # `CH11-L8`
 
 In some mark and sweep implementations you'll see different ways to mark "root objects" - the objects directly referenced by stack frames. However, in our simplistic VM it's a bit easier to find and mark all of the directly referenced objects. You'll see why when you write it in a moment.
