@@ -1,3 +1,15 @@
+# `CH11-L8`
+
+In some mark and sweep implementations you'll see different ways to mark "root objects" - the objects directly referenced by stack frames. However, in our simplistic VM it's a bit easier to find and mark all of the directly referenced objects. You'll see why when you write it in a moment.
+
+Assignment
+
+Complete the mark function in `vm.c`. It should set every object that's directly referenced by a stack frame to is_marked = true.
+
+1. [ ] Iterate over each frame in the VM
+2. [ ] Iterate over each references object in each frame
+3. [ ] Mark the objects as is_marked = true
+
 # `CH11-L7`
 
 Mark and Sweep
