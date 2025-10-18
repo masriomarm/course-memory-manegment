@@ -1,28 +1,10 @@
 #include "vm.h"
 #include "snekobject.h"
 #include "stack.h"
-#include <stddef.h>
 
-void vm_free(vm_t *vm) {
+void frame_reference_object(frame_t *frame, snek_object_t *obj) {
   // ?
-  size_t size = vm->frames->count;
-  for (size_t indx = 0; indx < size; indx++) {
-    frame_t *frame = stack_pop(vm->frames);
-    if (frame)
-      frame_free(frame);
-  }
-  stack_free(vm->frames);
-
-  size = vm->objects->count;
-  for (size_t indx = 0; indx < size; indx++)
-  {
-    snek_object_t *obj = stack_pop(vm->objects);
-    if (obj)
-      snek_object_free(obj);
-  }
-  stack_free(vm->objects);
-
-  free(vm);
+  stack_push(frame->references, obj);
 }
 
 // don't touch below this line
@@ -38,8 +20,17 @@ vm_t *vm_new() {
   return vm;
 }
 
-void vm_track_object(vm_t *vm, snek_object_t *obj) {
-  stack_push(vm->objects, obj);
+void vm_free(vm_t *vm) {
+  for (int i = 0; i < vm->frames->count; i++) {
+    frame_free(vm->frames->data[i]);
+  }
+  stack_free(vm->frames);
+  for (int i = 0; i < vm->objects->count; i++) {
+    snek_object_free(vm->objects->data[i]);
+  }
+  stack_free(vm->objects);
+
+  free(vm);
 }
 
 void vm_frame_push(vm_t *vm, frame_t *frame) {
@@ -57,4 +48,8 @@ frame_t *vm_new_frame(vm_t *vm) {
 void frame_free(frame_t *frame) {
   stack_free(frame->references);
   free(frame);
+}
+
+void vm_track_object(vm_t *vm, snek_object_t *obj) {
+  stack_push(vm->objects, obj);
 }
