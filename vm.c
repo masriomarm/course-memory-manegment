@@ -1,65 +1,28 @@
 #include "vm.h"
 #include "snekobject.h"
 #include "stack.h"
-#include <stddef.h>
 
-void trace(vm_t *vm) {
+void vm_collect_garbage(vm_t *vm) {
   // ?
-  stack_t *gray_objects = stack_new(8);
-  if (!gray_objects)
-    return;
-
-  for (size_t i = 0; i < vm->frames->count; i++) {
-    frame_t *frame = vm->frames->data[i];
-    for (size_t j = 0; j < frame->references->count; j++) {
-      snek_object_t *obj = frame->references->data[j];
-      if (obj->is_marked)
-        stack_push(gray_objects, obj);
-    }
-  }
-
-  while(gray_objects->count)
-  {
-    snek_object_t* obj = stack_pop(gray_objects);
-    trace_blacken_object(gray_objects, obj);
-  }
-
-  stack_free(gray_objects);
+  mark(vm);
+  trace(vm);
+  sweep(vm);
 }
 
-void trace_blacken_object(stack_t *gray_objects, snek_object_t *obj) {
+void sweep(vm_t *vm) {
   // ?
-  switch (obj->kind) {
-
-  case INTEGER:
-  case FLOAT:
-  case STRING:
-    break;
-
-  case VECTOR3: {
-    snek_vector_t vec = obj->data.v_vector3;
-    trace_mark_object(gray_objects, vec.x);
-    trace_mark_object(gray_objects, vec.y);
-    trace_mark_object(gray_objects, vec.z);
-  } break;
-
-  case ARRAY: {
-    snek_array_t array = obj->data.v_array;
-    for (size_t indx = 0; indx < array.size; indx++) {
-      trace_mark_object(gray_objects, array.elements[indx]);
+  for (size_t i = 0; i < vm->objects->count; i++) {
+    {
+      snek_object_t *obj = vm->objects->data[i];
+      if (obj->is_marked) {
+        obj->is_marked = false;
+      } else {
+        snek_object_free(obj);
+        vm->objects->data[i] = NULL;
+      }
     }
-  } break;
   }
-}
-
-void trace_mark_object(stack_t *gray_objects, snek_object_t *obj) {
-  // ?
-  if (!obj || obj->is_marked) {
-    return;
-  } else{
-    obj->is_marked = true;
-    stack_push(gray_objects, obj);
-  }
+  stack_remove_nulls(vm->objects);
 }
 
 // don't touch below this line
@@ -72,6 +35,62 @@ void mark(vm_t *vm) {
       obj->is_marked = true;
     }
   }
+}
+
+void trace(vm_t *vm) {
+  stack_t *gray_objects = stack_new(8);
+  if (gray_objects == NULL) {
+    return;
+  }
+
+  // Get previously marked objects (which are the roots)
+  for (int i = 0; i < vm->objects->count; i++) {
+    snek_object_t *obj = vm->objects->data[i];
+    if (obj->is_marked) {
+      stack_push(gray_objects, obj);
+    }
+  }
+
+  // Trace through the objects
+  while (gray_objects->count > 0) {
+    trace_blacken_object(gray_objects, stack_pop(gray_objects));
+  }
+
+  // Clean up after ourselves :)
+  stack_free(gray_objects);
+}
+
+void trace_blacken_object(stack_t *gray_objects, snek_object_t *ref) {
+  snek_object_t *obj = ref;
+
+  switch (obj->kind) {
+  case INTEGER:
+  case FLOAT:
+  case STRING:
+    break;
+  case VECTOR3: {
+    snek_vector_t vec = obj->data.v_vector3;
+    trace_mark_object(gray_objects, vec.x);
+    trace_mark_object(gray_objects, vec.y);
+    trace_mark_object(gray_objects, vec.z);
+    break;
+  }
+  case ARRAY: {
+    for (size_t i = 0; i < obj->data.v_array.size; i++) {
+      trace_mark_object(gray_objects, obj->data.v_array.elements[i]);
+    }
+    break;
+  }
+  }
+}
+
+void trace_mark_object(stack_t *gray_objects, snek_object_t *obj) {
+  if (obj == NULL || obj->is_marked) {
+    return;
+  }
+
+  stack_push(gray_objects, obj);
+  obj->is_marked = true;
 }
 
 void frame_reference_object(frame_t *frame, snek_object_t *obj) {
@@ -107,6 +126,10 @@ void vm_free(vm_t *vm) {
 
 void vm_frame_push(vm_t *vm, frame_t *frame) {
   stack_push(vm->frames, frame);
+}
+
+frame_t *vm_frame_pop(vm_t *vm) {
+  return stack_pop(vm->frames);
 }
 
 frame_t *vm_new_frame(vm_t *vm) {
